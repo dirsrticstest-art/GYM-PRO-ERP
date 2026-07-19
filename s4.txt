@@ -1,0 +1,5 @@
+[32minfo[39m: Swagger docs available at http://localhost:5000/api/docs {"timestamp":"2026-07-19 23:46:16"}
+[32minfo[39m: Server running on port 5000 {"timestamp":"2026-07-19 23:46:17"}
+[32minfo[39m: Environment: development {"timestamp":"2026-07-19 23:46:17"}
+[32minfo[39m: API: http://localhost:5000/api {"timestamp":"2026-07-19 23:46:17"}
+[32minfo[39m: Database connected successfully {"timestamp":"2026-07-19 23:46:17"}

@@ -1,0 +1,3 @@
+url=https://github.com/disrictest-art/GYM-PRO-ERP.git  
+username=disrictest-art  
+password=KBDbKFqnkrgph9a  
