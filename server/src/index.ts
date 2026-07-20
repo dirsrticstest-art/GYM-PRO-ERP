@@ -28,6 +28,9 @@ import { accountingRouter } from "./routes/accounting";
 import { crmRouter } from "./routes/crm";
 import { ecommerceRouter } from "./routes/ecommerce";
 import { v1Router } from "./routes/v1";
+import { aiRouter } from "./routes/ai";
+import { tenantRouter } from "./routes/tenant";
+import { securityRouter } from "./routes/security";
 
 const app = express();
 const httpServer = createServer(app);
@@ -92,6 +95,9 @@ app.use(`${config.apiPrefix}/crm`, crmRouter);
 app.use(`${config.apiPrefix}/shop`, ecommerceRouter);
 
 app.use(`${config.apiPrefix}/v1`, v1Router);
+app.use(`${config.apiPrefix}/ai`, aiRouter);
+app.use(`${config.apiPrefix}/tenant`, tenantRouter);
+app.use(`${config.apiPrefix}/security`, securityRouter);
 
 app.use(errorHandler);
 

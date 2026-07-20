@@ -1,0 +1,118 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [master, main, develop]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  lint:
+    name: Lint & TypeCheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+
+      - name: Install Server Dependencies
+        working-directory: ./server
+        run: npm ci
+
+      - name: Install Client Dependencies
+        working-directory: ./client
+        run: npm ci
+
+      - name: TypeScript Check Server
+        working-directory: ./server
+        run: npx tsc --noEmit
+
+      - name: TypeScript Check Client
+        working-directory: ./client
+        run: npx tsc --noEmit
+
+  test:
+    name: API Tests
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install Dependencies
+        working-directory: ./server
+        run: npm ci
+
+      - name: Generate Prisma Client
+        working-directory: ./server
+        run: npx prisma generate
+
+      - name: Run Database Migration
+        working-directory: ./server
+        run: npx prisma migrate deploy
+
+      - name: Build Server
+        working-directory: ./server
+        run: npm run build
+
+      - name: Start Server & Run Tests
+        working-directory: ./server
+        run: |
+          node dist/index.js &
+          sleep 8
+          npx tsx test_store_phase9.js
+          npx tsx test_inventory_phase10.js
+          npx tsx test_procurement_phase11.js
+          npx tsx test_accounting_phase12.js
+          npx tsx test_crm_phase13.js
+          npx tsx test_ecommerce_phase14.js
+          npx tsx test_mobile_api_phase15.js
+          npx tsx test_tenant_phase17.js
+          npx tsx test_security_phase18.js
+          kill %1
+
+  build:
+    name: Production Build
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+          cache-dependency-path: |
+            server/package-lock.json
+            client/package-lock.json
+
+      - name: Build Server
+        working-directory: ./server
+        run: |
+          npm ci
+          npx prisma generate
+          npm run build
+
+      - name: Build Client
+        working-directory: ./client
+        run: |
+          npm ci
+          npm run build
+
+  docker:
+    name: Docker Build
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker Images
+        run: |
+          docker compose -f docker-compose.production.yml build

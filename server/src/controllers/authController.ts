@@ -16,7 +16,9 @@ export class AuthController {
       res.status(400).json({ success: false, message: "Email and password are required" });
       return;
     }
-    const result = await authService.login(email, password);
+    const ipAddress = req.ip || req.socket.remoteAddress;
+    const userAgent = req.headers["user-agent"];
+    const result = await authService.login(email, password, ipAddress, userAgent);
     res.json({ success: true, ...result });
   });
 

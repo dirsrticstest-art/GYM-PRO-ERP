@@ -13,6 +13,7 @@ datasource db {
 
 model User {
   id            String    @id @default(cuid())
+  companyId     String?
   email         String    @unique
   password      String
   firstName     String
@@ -154,10 +155,48 @@ model WarehouseShelf {
   @@index([deletedAt])
 }
 
+model Company {
+  id              String   @id @default(cuid())
+  name            String
+  code            String   @unique
+  slug            String   @unique
+  logo            String?
+  address         String?
+  city            String?
+  state           String?
+  zipCode         String?
+  country         String   @default("US")
+  phone           String?
+  email           String?
+  website         String?
+  taxId           String?
+  taxRate         Float    @default(0)
+  currency        String   @default("USD")
+  timezone        String   @default("UTC")
+  dateFormat      String   @default("MM/DD/YYYY")
+  subscription    String   @default("FREE")
+  status          String   @default("ACTIVE")
+  maxBranches     Int      @default(5)
+  maxUsers        Int      @default(25)
+  ownerId         String?
+  notes           String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  deletedAt       DateTime?
+
+  branches Branch[]
+
+  @@index([code])
+  @@index([slug])
+  @@index([status])
+  @@index([deletedAt])
+}
+
 model Branch {
   id          String      @id @default(cuid())
+  companyId   String?
   name        String
-  code        String      @unique
+  code        String
   address     String?
   city        String?
   state       String?
@@ -168,11 +207,13 @@ model Branch {
   managerId   String?
   timezone    String      @default("UTC")
   currency    String      @default("USD")
+  workingHours String?
   isActive    Boolean     @default(true)
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
   deletedAt   DateTime?
 
+  company Company? @relation(fields: [companyId], references: [id])
   users       User[]
   employees   Employee[]
   inventory   Inventory[]
@@ -180,7 +221,9 @@ model Branch {
   transfers   Transfer[]  @relation("FromBranch")
   incomingTransfers Transfer[] @relation("ToBranch")
 
+  @@unique([companyId, code])
   @@index([code])
+  @@index([companyId])
   @@index([isActive])
   @@index([deletedAt])
 }
@@ -1657,6 +1700,22 @@ model AuditLog {
   @@index([userId])
   @@index([entity])
   @@index([action])
+  @@index([createdAt])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  userId    String?
+  email     String
+  ipAddress String?
+  userAgent String?
+  success   Boolean
+  failReason String?
+  createdAt DateTime @default(now())
+
+  @@index([email])
+  @@index([userId])
+  @@index([success])
   @@index([createdAt])
 }
 

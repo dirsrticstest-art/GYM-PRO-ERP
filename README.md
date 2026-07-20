@@ -2,29 +2,33 @@
 
 Enterprise Gym ERP + Supplement Store Management System
 
+> **Complete ERP System** — 18 Phases covering Gym Management, POS, Inventory, Procurement, Accounting, CRM, E-Commerce, AI, Multi-Tenant, and Security.
+
 ## Tech Stack
 
 ### Frontend
 - **React 19** + **TypeScript** + **Vite**
 - **TailwindCSS** + **Shadcn UI** for styling
 - **Framer Motion** for animations
-- **React Router** for routing
+- **React Router** (code-splitting + lazy loading)
 - **React Query** for server state
 - **Axios** for HTTP
 - **React Hook Form** + **Zod** for forms
 - **Zustand** for client state
 - **i18next** for internationalization (EN/AR)
-- **PWA Ready**
+- **Recharts** for data visualization
+- **PWA Ready** with service worker
 
 ### Backend
 - **Node.js** + **Express.js** + **TypeScript**
-- **Prisma ORM** with SQLite (dev) / MySQL (production)
+- **Prisma ORM** with SQLite (dev/single-server) / PostgreSQL (production)
 - **JWT** + Refresh Tokens for authentication
-- **RBAC** for authorization
-- **Socket.IO** for real-time
-- **Swagger** for API documentation
+- **RBAC** for role-based authorization
+- **Socket.IO** for real-time updates
+- **Swagger/OpenAPI** for API documentation
 - **Winston** for logging
 - **Helmet** + **CORS** + **Rate Limiting** for security
+- **multer** for file uploads
 
 ## Quick Start
 
@@ -32,232 +36,159 @@ Enterprise Gym ERP + Supplement Store Management System
 - Node.js 20+
 - npm
 
-### Installation
+### Development
 
 ```bash
-# Install server dependencies
+# 1. Install dependencies
+cd server && npm install
+cd ../client && npm install
+
+# 2. Setup environment
+cp .env.example .env
+# Edit .env with your settings
+
+# 3. Setup database
 cd server
-npm install
-
-# Install client dependencies
-cd ../client
-npm install
-
-# Return to root
-cd ..
-```
-
-### Database Setup
-
-```bash
-cd server
-
-# Generate Prisma client
 npx prisma generate
-
-# Run migrations
-npx prisma migrate dev --name init
-
-# Seed database
+npx prisma migrate dev
 npx tsx prisma/seed.ts
+
+# 4. Start development servers
+cd server && npm run dev    # Backend on :5000
+cd client && npm run dev    # Frontend on :5173
 ```
 
-### Run Development Servers
+### Default Login
+- **Email:** `admin@gym-erp.com`
+- **Password:** `password123`
+
+## Production Deployment
+
+### Docker (Recommended)
 
 ```bash
-# Terminal 1: Start Backend (port 5000)
-cd server
-npm run dev
+# Build and start all services
+docker compose -f docker-compose.production.yml build
+docker compose -f docker-compose.production.yml up -d
 
-# Terminal 2: Start Frontend (port 5173)
-cd client
-npm run dev
+# Server: http://localhost:5000
+# Client: http://localhost:80
+# API Docs: http://localhost/api/docs
 ```
 
-### Access
+### Manual Deployment
 
-| Service | URL |
-|---------|-----|
-| Frontend | http://localhost:5173 |
-| Backend API | http://localhost:5000/api |
-| Swagger Docs | http://localhost:5000/api/docs |
-| Health Check | http://localhost:5000/api/health |
+```bash
+# Backend
+cd server
+npm ci
+npx prisma generate
+npx prisma migrate deploy
+npm run build
+NODE_ENV=production node dist/index.js
 
-### Default Credentials
+# Frontend
+cd client
+npm ci
+npm run build
+# Serve dist/ with nginx (see docker/client/nginx.conf)
+```
 
-| Role | Email | Password |
-|------|-------|----------|
-| Super Admin | admin@gym-erp.com | password123 |
-| Manager | manager@gym-erp.com | password123 |
-| Trainer | trainer@gym-erp.com | password123 |
-| Staff | staff@gym-erp.com | password123 |
+### Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `NODE_ENV` | `development` | Environment mode |
+| `PORT` | `5000` | Server port |
+| `API_PREFIX` | `/api` | API base path |
+| `DATABASE_URL` | `file:./dev.db` | Database connection |
+| `JWT_SECRET` | (required) | JWT signing secret |
+| `JWT_REFRESH_SECRET` | (required) | Refresh token secret |
+| `CORS_ORIGIN` | `http://localhost:5173` | Allowed origins |
+| `LOG_LEVEL` | `debug` | Logging level |
+| `SWAGGER_ENABLED` | `true` | Enable API docs |
+
+### Docker Compose
+
+```bash
+# Development
+docker compose up -d
+
+# Production
+docker compose -f docker-compose.production.yml up -d
+```
 
 ## Project Structure
 
 ```
-GymERP Pro/
-├── client/                    # React Frontend
-│   ├── public/               # Static assets
-│   └── src/
-│       ├── assets/           # Images, fonts, etc.
-│       ├── components/       # Reusable components
-│       │   ├── ui/          # Shadcn UI components
-│       │   ├── layout/      # Layout components
-│       │   ├── forms/       # Form components
-│       │   └── charts/      # Chart components
-│       ├── pages/           # Route pages
-│       ├── hooks/           # Custom hooks
-│       ├── contexts/        # React contexts
-│       ├── services/        # API services
-│       ├── store/           # Zustand stores
-│       ├── types/           # TypeScript types
-│       ├── utils/           # Utility functions
-│       ├── constants/       # Constants
-│       ├── routes/          # Route definitions
-│       ├── styles/          # Global styles
-│       ├── locales/         # i18n translations
-│       └── icons/           # Custom icons
-├── server/                    # Express Backend
-│   ├── prisma/              # Prisma schema & migrations
-│   ├── uploads/             # File uploads
-│   ├── logs/                # Application logs
-│   └── src/
-│       ├── controllers/     # Route controllers
-│       ├── services/        # Business logic
-│       ├── repositories/    # Data access
-│       ├── routes/          # API routes
-│       ├── middlewares/     # Express middlewares
-│       ├── models/          # Data models
-│       ├── validators/      # Request validators
-│       ├── config/          # Configuration
-│       ├── database/        # Database setup
-│       ├── utils/           # Utilities
-│       ├── types/           # TypeScript types
-│       └── interfaces/      # TypeScript interfaces
-├── database/                  # Database scripts
-│   ├── migrations/          # Raw SQL migrations
-│   └── seeds/               # Seed data scripts
-├── docker/                    # Docker configs
-│   ├── client/              # Client Dockerfile
-│   └── server/              # Server Dockerfile
-├── scripts/                   # Utility scripts
-├── docs/                      # Documentation
-└── .github/                   # GitHub workflows
+├── server/                      # Express.js Backend
+│   ├── src/
+│   │   ├── config/              # Configuration (env, swagger, logger, db)
+│   │   ├── controllers/         # Route handlers (22 controllers)
+│   │   ├── middlewares/         # Auth, error handling
+│   │   ├── routes/              # API routes (19 route files)
+│   │   ├── services/            # Business logic (auth service)
+│   │   ├── utils/               # AppError, asyncHandler, validate
+│   │   └── validators/          # Zod validation schemas
+│   ├── prisma/                  # Prisma schema + migrations + seed
+│   └── docker/                  # Dockerfile
+├── client/                      # React Frontend
+│   ├── src/
+│   │   ├── components/          # UI components (shadcn + custom)
+│   │   ├── pages/               # Page components (44 pages)
+│   │   ├── services/            # API services (14 services)
+│   │   ├── contexts/            # Auth, Theme, Locale
+│   │   ├── hooks/               # Custom hooks
+│   │   └── routes/              # Route definitions with lazy loading
+│   └── docker/                  # Dockerfile + nginx config
+├── docker/                      # Docker configurations
+│   ├── server/
+│   │   └── Dockerfile
+│   └── client/
+│       ├── Dockerfile
+│       └── nginx.conf
+├── .github/workflows/           # CI/CD pipelines
+├── docker-compose.yml           # Development compose
+├── docker-compose.production.yml # Production compose
+└── .env.example                 # Environment template
 ```
-
-## Available Commands
-
-### Client
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start dev server |
-| `npm run build` | Build for production |
-| `npm run preview` | Preview production build |
-| `npm run lint` | Run ESLint |
-| `npm run format` | Format with Prettier |
-| `npm run typecheck` | TypeScript check |
-
-### Server
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start dev server with hot reload |
-| `npm run build` | Build TypeScript |
-| `npm run start` | Run production build |
-| `npm run lint` | Run ESLint |
-| `npm run format` | Format with Prettier |
-| `npm run typecheck` | TypeScript check |
-| `npm run prisma:generate` | Generate Prisma client |
-| `npm run prisma:migrate` | Run migrations |
-| `npm run prisma:push` | Push schema to DB |
-| `npm run prisma:seed` | Seed database |
-| `npm run prisma:studio` | Open Prisma Studio |
-
-## Features
-
-### Gym Management
-- Member registration & profiles (with personal info, address, ID, occupation)
-- Multi-step member registration wizard
-- Member search with advanced filters (status, gender, date range)
-- Member profile pages with tabs (overview, payments, attendance, workout, diet)
-- Body stats tracking (height, weight, BMI, body fat) with history
-- Progress photos support
-- Emergency contact & medical notes
-- QR code / barcode generation
-- Membership plans & renewals with auto-expiry
-- Attendance tracking with check-in/check-out
-
-### Supplement Store
-- POS system
-- Inventory management
-- Product categories
-- Sales history & invoices
-
-### Workout Management
-- Exercise library
-- Workout plan builder
-- Trainer assignments
-
-### Administration
-- Role-based access control
-- Real-time notifications
-- Analytics & reporting
-- Multi-language support (EN/AR)
-- Dark/Light theme
-
-## API Endpoints
-
-### Authentication (`/api/auth`)
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/auth/register` | Register new user |
-| POST | `/auth/login` | Login (returns JWT + refresh token) |
-| POST | `/auth/refresh` | Refresh access token |
-| POST | `/auth/logout` | Logout (requires auth) |
-| GET | `/auth/me` | Get current user (requires auth) |
-| PUT | `/auth/profile` | Update profile (requires auth) |
-| PUT | `/auth/change-password` | Change password (requires auth) |
-| POST | `/auth/forgot-password` | Request password reset |
-| POST | `/auth/reset-password` | Reset password with token |
-
-### Members (`/api/members`) — all require auth
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/members` | List with search, filters, pagination, sorting |
-| GET | `/members/search?q=` | Quick autocomplete search |
-| POST | `/members` | Create member (auto BMI + optional plan) |
-| GET | `/members/:id` | Full detail (memberships, payments, attendance, body stats, workouts, diets) |
-| PUT | `/members/:id` | Update member fields (auto BMI recalc) |
-| DELETE | `/members/:id` | Soft delete (cancels memberships) |
-| POST | `/members/:id/body-stats` | Add body stat entry (auto BMI, updates current stats) |
-| GET | `/members/:id/body-stats` | List body stat history |
-| DELETE | `/members/body-stats/:statId` | Delete body stat entry |
-
-### Dashboard (`/api/dashboard`) — all require auth
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/dashboard/summary` | Overview stats (members, revenue, sales, products, attendance) |
-| GET | `/dashboard/revenue-chart?months=12` | Revenue/expenses/profit chart data |
-| GET | `/dashboard/attendance-chart` | Weekly attendance chart data |
-| GET | `/dashboard/recent-activities` | Recent member/check-in/sale activities |
-| GET | `/dashboard/top-products` | Top selling products |
-| GET | `/dashboard/upcoming-renewals` | Memberships expiring soon |
-| GET | `/dashboard/inventory-alerts` | Low stock product alerts |
 
 ## API Documentation
 
-When running the server, visit http://localhost:5000/api/docs for interactive Swagger documentation.
+Once the server is running, visit:
+- **Swagger UI:** `http://localhost:5000/api/docs`
+- **v1 Mobile API:** `http://localhost:5000/api/v1`
 
-## Docker Deployment
+## Modules
 
-```bash
-# Build and run with Docker Compose
-docker-compose up -d
+| Phase | Module | Description |
+|-------|--------|-------------|
+| 1-7 | Core Gym ERP | Members, Memberships, Attendance, Auth |
+| 8 | Trainers & Classes | Trainer management, PT sessions, group classes |
+| 9 | POS & Store | Point of Sale, product management, sales |
+| 10 | Inventory & Warehouse | Multi-warehouse, stock movements, transfers |
+| 11 | Procurement & Suppliers | Purchase orders, receiving, supplier payments |
+| 12 | Accounting & Financial | Income/expense, payroll, cash/bank management |
+| 13 | CRM | Leads, follow-ups, support tickets, campaigns |
+| 14 | E-Commerce | Online store, customer accounts, orders, reviews |
+| 15 | Mobile API Platform | Versioned v1 API, notifications, file uploads |
+| 16 | AI & Smart Automation | Business health score, forecasts, churn analysis |
+| 17 | Multi-Tenant ERP | Unlimited companies & branches, data isolation |
+| 18 | Security & Audit | Login tracking, account lockout, backup system |
+| 19 | Production Optimization | Docker, CI/CD, code splitting, performance |
 
-# Or build individually
-docker build -t gym-erp-server -f docker/server/Dockerfile ./server
-docker build -t gym-erp-client -f docker/client/Dockerfile ./client
-```
+## Features
+
+- **Multi-Tenant:** Unlimited companies, each with unlimited branches
+- **RBAC:** Role-based access control with granular permissions
+- **Real-time:** Socket.IO for live notifications
+- **i18n:** Arabic (RTL) and English support
+- **Dark Mode:** System preference with manual toggle
+- **PWA:** Progressive Web App with offline support
+- **AI Analytics:** Business health score, revenue forecasts, churn prediction
+- **Audit Trail:** Complete action logging with login attempt tracking
+- **Backup & Restore:** Manual database backup with restore capability
 
 ## License
 
-MIT
+Private Enterprise License

@@ -1,0 +1,13 @@
+GYM PRO ERP
+Version: 1.0.0
+Release Date: 2026-07-20
+Status: PRODUCTION READY
+
+Build Information:
+  - Server: Node.js 20 + TypeScript + Express
+  - Client: React 19 + TypeScript + Vite
+  - Database: Prisma ORM (SQLite/PostgreSQL)
+  - Authentication: JWT + Refresh Tokens
+  - API: RESTful with Swagger/OpenAPI
+
+Check CHANGELOG.md for full release notes.

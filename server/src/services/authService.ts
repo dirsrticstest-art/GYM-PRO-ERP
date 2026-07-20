@@ -56,19 +56,29 @@ export class AuthService {
     };
   }
 
-  async login(email: string, password: string) {
+  async login(email: string, password: string, ipAddress?: string, userAgent?: string) {
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
+      await prisma.loginAttempt.create({ data: { email, success: false, failReason: "User not found", ipAddress, userAgent } });
       throw new AppError("Invalid credentials", 401);
     }
     if (!user.isActive) {
+      await prisma.loginAttempt.create({ data: { email, userId: user.id, success: false, failReason: "Account deactivated", ipAddress, userAgent } });
       throw new AppError("Account is deactivated. Contact administrator.", 401);
+    }
+
+    const recentFails = await prisma.loginAttempt.count({ where: { email, success: false, createdAt: { gte: new Date(Date.now() - 15 * 60 * 1000) } } });
+    if (recentFails >= 5) {
+      throw new AppError("Account temporarily locked. Try again in 15 minutes.", 429);
     }
 
     const isValid = await bcrypt.compare(password, user.password);
     if (!isValid) {
+      await prisma.loginAttempt.create({ data: { email, userId: user.id, success: false, failReason: "Invalid password", ipAddress, userAgent } });
       throw new AppError("Invalid credentials", 401);
     }
+
+    await prisma.loginAttempt.create({ data: { email, userId: user.id, success: true, ipAddress, userAgent } });
 
     const tokens = this.generateTokens(user.id, user.role);
     await prisma.user.update({

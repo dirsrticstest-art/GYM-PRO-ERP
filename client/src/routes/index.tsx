@@ -1,52 +1,70 @@
 import { createBrowserRouter } from "react-router-dom";
+import { lazy, Suspense } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
-import { LoginPage } from "@/pages/auth/LoginPage";
-import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage";
-import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
-import { ChangePasswordPage } from "@/pages/auth/ChangePasswordPage";
-import { ProfilePage } from "@/pages/auth/ProfilePage";
-import { DashboardPage } from "@/pages/Dashboard";
-import { MembersPage } from "@/pages/Members";
-import { MemberAddPage } from "@/pages/MemberAdd";
-import { MemberEditPage } from "@/pages/MemberEdit";
-import { MemberProfilePage } from "@/pages/MemberProfile";
-import { MembershipsPage } from "@/pages/Memberships";
-import { MembershipPlansPage } from "@/pages/MembershipPlans";
-import { MembershipDetailPage } from "@/pages/MembershipDetail";
-import { NewMembershipPage } from "@/pages/NewMembership";
-import { CouponsPage } from "@/pages/Coupons";
-import { AttendancePage } from "@/pages/Attendance";
-import { AttendanceDetailPage } from "@/pages/AttendanceDetail";
-import { TrainersPage } from "@/pages/Trainers";
-import { TrainerProfilePage } from "@/pages/TrainerProfile";
-import { ClassesPage } from "@/pages/Classes";
-import { ClassDetailPage } from "@/pages/ClassDetail";
-import { WorkoutsPage } from "@/pages/Workouts";
-import { StorePage } from "@/pages/Store";
-import { ProductsPage } from "@/pages/Products";
-import { SalesPage } from "@/pages/Sales";
-import { SaleDetailPage } from "@/pages/SaleDetail";
-import { CustomersPage } from "@/pages/Customers";
-import { CustomerDetailPage } from "@/pages/CustomerDetail";
-import { POSPage } from "@/pages/POS";
-import { InventoryPage } from "@/pages/Inventory";
-import { WarehousesPage } from "@/pages/Warehouses";
-import { WarehouseDetailPage } from "@/pages/WarehouseDetail";
-import { InventoryItemsPage } from "@/pages/InventoryItems";
-import { InventoryTransfersPage } from "@/pages/InventoryTransfers";
-import { InventoryMovementsPage } from "@/pages/InventoryMovements";
-import { ProcurementPage } from "@/pages/Procurement";
-import { SuppliersPage } from "@/pages/Suppliers";
-import { PurchaseOrdersPage } from "@/pages/PurchaseOrders";
-import { NewPurchaseOrderPage } from "@/pages/NewPurchaseOrder";
-import { PurchaseOrderDetailPage } from "@/pages/PurchaseOrderDetail";
-import { AccountingPage } from "@/pages/Accounting";
-import { IncomesPage } from "@/pages/Incomes";
-import { CRMPage } from "@/pages/CRM";
-import { ShopPage } from "@/pages/Shop";
-import { ReportsPage } from "@/pages/Reports";
-import { SettingsPage } from "@/pages/Settings";
+import { Loader2 } from "lucide-react";
+
+const LazyPage = (importFn: () => Promise<any>, exportName = "default") => {
+  const LazyComponent = lazy(async () => {
+    const mod = await importFn();
+    return { default: mod[exportName] || mod.default };
+  });
+  return (props: any) => (
+    <Suspense fallback={<div className="flex items-center justify-center min-h-[60vh]"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>}>
+      <LazyComponent {...props} />
+    </Suspense>
+  );
+};
+
+const LoginPage = LazyPage(() => import("@/pages/auth/LoginPage"), "LoginPage");
+const ForgotPasswordPage = LazyPage(() => import("@/pages/auth/ForgotPasswordPage"), "ForgotPasswordPage");
+const ResetPasswordPage = LazyPage(() => import("@/pages/auth/ResetPasswordPage"), "ResetPasswordPage");
+const ChangePasswordPage = LazyPage(() => import("@/pages/auth/ChangePasswordPage"), "ChangePasswordPage");
+const ProfilePage = LazyPage(() => import("@/pages/auth/ProfilePage"), "ProfilePage");
+const DashboardPage = LazyPage(() => import("@/pages/Dashboard"), "DashboardPage");
+const MembersPage = LazyPage(() => import("@/pages/Members"), "MembersPage");
+const MemberAddPage = LazyPage(() => import("@/pages/MemberAdd"), "MemberAddPage");
+const MemberEditPage = LazyPage(() => import("@/pages/MemberEdit"), "MemberEditPage");
+const MemberProfilePage = LazyPage(() => import("@/pages/MemberProfile"), "MemberProfilePage");
+const MembershipsPage = LazyPage(() => import("@/pages/Memberships"), "MembershipsPage");
+const MembershipPlansPage = LazyPage(() => import("@/pages/MembershipPlans"), "MembershipPlansPage");
+const MembershipDetailPage = LazyPage(() => import("@/pages/MembershipDetail"), "MembershipDetailPage");
+const NewMembershipPage = LazyPage(() => import("@/pages/NewMembership"), "NewMembershipPage");
+const CouponsPage = LazyPage(() => import("@/pages/Coupons"), "CouponsPage");
+const AttendancePage = LazyPage(() => import("@/pages/Attendance"), "AttendancePage");
+const AttendanceDetailPage = LazyPage(() => import("@/pages/AttendanceDetail"), "AttendanceDetailPage");
+const TrainersPage = LazyPage(() => import("@/pages/Trainers"), "TrainersPage");
+const TrainerProfilePage = LazyPage(() => import("@/pages/TrainerProfile"), "TrainerProfilePage");
+const ClassesPage = LazyPage(() => import("@/pages/Classes"), "ClassesPage");
+const ClassDetailPage = LazyPage(() => import("@/pages/ClassDetail"), "ClassDetailPage");
+const WorkoutsPage = LazyPage(() => import("@/pages/Workouts"), "WorkoutsPage");
+const StorePage = LazyPage(() => import("@/pages/Store"), "StorePage");
+const ProductsPage = LazyPage(() => import("@/pages/Products"), "ProductsPage");
+const SalesPage = LazyPage(() => import("@/pages/Sales"), "SalesPage");
+const SaleDetailPage = LazyPage(() => import("@/pages/SaleDetail"), "SaleDetailPage");
+const CustomersPage = LazyPage(() => import("@/pages/Customers"), "CustomersPage");
+const CustomerDetailPage = LazyPage(() => import("@/pages/CustomerDetail"), "CustomerDetailPage");
+const POSPage = LazyPage(() => import("@/pages/POS"), "POSPage");
+const InventoryPage = LazyPage(() => import("@/pages/Inventory"), "InventoryPage");
+const WarehousesPage = LazyPage(() => import("@/pages/Warehouses"), "WarehousesPage");
+const WarehouseDetailPage = LazyPage(() => import("@/pages/WarehouseDetail"), "WarehouseDetailPage");
+const InventoryItemsPage = LazyPage(() => import("@/pages/InventoryItems"), "InventoryItemsPage");
+const InventoryTransfersPage = LazyPage(() => import("@/pages/InventoryTransfers"), "InventoryTransfersPage");
+const InventoryMovementsPage = LazyPage(() => import("@/pages/InventoryMovements"), "InventoryMovementsPage");
+const ProcurementPage = LazyPage(() => import("@/pages/Procurement"), "ProcurementPage");
+const SuppliersPage = LazyPage(() => import("@/pages/Suppliers"), "SuppliersPage");
+const PurchaseOrdersPage = LazyPage(() => import("@/pages/PurchaseOrders"), "PurchaseOrdersPage");
+const NewPurchaseOrderPage = LazyPage(() => import("@/pages/NewPurchaseOrder"), "NewPurchaseOrderPage");
+const PurchaseOrderDetailPage = LazyPage(() => import("@/pages/PurchaseOrderDetail"), "PurchaseOrderDetailPage");
+const AccountingPage = LazyPage(() => import("@/pages/Accounting"), "AccountingPage");
+const IncomesPage = LazyPage(() => import("@/pages/Incomes"), "IncomesPage");
+const CRMPage = LazyPage(() => import("@/pages/CRM"), "CRMPage");
+const ShopPage = LazyPage(() => import("@/pages/Shop"), "ShopPage");
+const AIPage = LazyPage(() => import("@/pages/AI"), "AIPage");
+const TenantPage = LazyPage(() => import("@/pages/Tenant"), "TenantPage");
+const SecurityPage = LazyPage(() => import("@/pages/Security"), "SecurityPage");
+const ReportsPage = LazyPage(() => import("@/pages/Reports"), "ReportsPage");
+const SettingsPage = LazyPage(() => import("@/pages/Settings"), "SettingsPage");
 
 export const router = createBrowserRouter([
   {
@@ -110,6 +128,9 @@ export const router = createBrowserRouter([
       { path: "accounting/income", element: <IncomesPage /> },
       { path: "crm", element: <CRMPage /> },
       { path: "shop", element: <ShopPage /> },
+      { path: "ai", element: <AIPage /> },
+      { path: "tenant", element: <TenantPage /> },
+      { path: "security", element: <SecurityPage /> },
       { path: "reports", element: <ReportsPage /> },
       { path: "settings", element: <SettingsPage /> },
     ],
